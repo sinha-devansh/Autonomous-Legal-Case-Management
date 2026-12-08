@@ -60,7 +60,7 @@ async def agent_creation(server:dict[str,dict]):
     tools = await client.get_tools()
     agent = create_agent(
         model="nemotron-3.5-bolt:e4b",
-        tools=[tools,chunking_documents],
+        tools=[tools],
         system_prompt=SYSTEM_PROMPT
     )
     return agent
