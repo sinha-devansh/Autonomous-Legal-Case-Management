@@ -1,0 +1,130 @@
+
+# ==============================
+# Python
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ==============================
+# Virtual Environments
+# ==============================
+venv/
+.venv/
+env/
+ENV/
+virtualenv/
+
+# ==============================
+# Environment Variables & Secrets
+# ==============================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# ==============================
+# IDE & Editors
+# ==============================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ==============================
+# Jupyter Notebook
+# ==============================
+.ipynb_checkpoints/
+
+# ==============================
+# Logs
+# ==============================
+*.log
+logs/
+
+# ==============================
+# Testing & Coverage
+# ==============================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+test-results/
+
+# ==============================
+# Type Checking & Linting
+# ==============================
+.mypy_cache/
+.pyright/
+.ruff_cache/
+
+# ==============================
+# Uploaded Legal Documents
+# ==============================
+uploads/
+data/uploads/
+data/incoming/
+documents/
+*.pdf
+*.doc
+*.docx
+
+# ==============================
+# MinIO Storage
+# ==============================
+minio_data/
+minio/
+storage/
+
+# ==============================
+# PostgreSQL
+# ==============================
+postgres_data/
+pgdata/
+*.dump
+*.sql.backup
+
+# ==============================
+# Qdrant
+# ==============================
+qdrant_storage/
+qdrant_data/
+
+# ==============================
+# Ollama
+# ==============================
+ollama_data/
+models/
+
+# ==============================
+# Docker
+# ==============================
+.docker/
+docker-data/
+
+# ==============================
+# OS Generated Files
+# ==============================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ==============================
+# Temporary Files
+# ==============================
+tmp/
+temp/
+*.tmp
+*.bak
