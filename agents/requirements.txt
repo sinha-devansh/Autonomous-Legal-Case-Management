@@ -6,3 +6,4 @@ langchain-core
 pydantic
 mcp
 langchain-mcp-adapters
+pymupdf
