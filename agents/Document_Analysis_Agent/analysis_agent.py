@@ -7,6 +7,8 @@ from typing import TypedDict, NotRequired
 from langgraph.graph import StateGraph,START,END
 from langchain_core.messages import HumanMessage,SystemMessage
 import asyncio
+from langgraph.types import interrupt
+from langgraph.checkpoint.memory import InMemorySaver
 import fitz
 from pathlib import Path
 
@@ -214,9 +216,63 @@ async def summary_generator(state:State):
         'final_response':final_response.content
     }
 
-async def storing_pdf(state:State):
+async def generating_pdf(state:State):
     pass
 
+async def human_in_the_loop(state:State):
+    response = interrupt(
+        "Was it approved or rejected?"
+    )
+    if response == "approved":
+        return "approved"
+    else:
+        return "rejected"
+
+async def storing_edited_text(state:State):
+    #need to update the normal database as well as the mimio database
+    #storing the summary of the pdf generated
+    pass
+
+async def storing_approval(state:State):
+    #need to store the pdf in mimio and put approved in the database
+    #storing the summary
+    pass
+
+
+graph = StateGraph(State)
+graph.add_node(document_getter,"fetch_docs")
+graph.add_node(document_chunker,"chunking")
+graph.add_node(summary_generator,"summary")
+graph.add_node(generating_pdf,"generating_pdf")
+graph.add_node(storing_edited_text,"storing_edited_text")
+graph.add_node(storing_approval,"storing_approval")
+
+graph.add_conditional_edges(START,raw_text_checker,{
+    "fetch_docs":"fetch_docs",
+    "chunking":"chunking"
+})
+graph.add_edge("fetch_docs","chunking")
+graph.add_edge("chunking","summary")
+graph.add_edge("summary","generating_pdf")
+graph.add_conditional_edges("generating_pdf",human_in_the_loop,{
+    "approved":"storing_approval",
+    "rejected":"storing_edited_text"
+})
+graph.add_edge("storing_approval",END)
+graph.add_edge("storing_edited_text",END)
+compiled_graph = graph.compile(checkpointer=InMemorySaver())
+
+async def ainvoke(object_id:str,thread_id:str,raw_text:str=""):
+    response = await compiled_graph.ainvoke({
+        'object_id_actual_text':object_id,
+        'raw_text':raw_text,
+        'thread_id':thread_id
+        },config={
+            "configurable":{
+                "thread_id":thread_id
+                }
+            }
+        )
 async def main():
     pass
     
