@@ -1,5 +1,10 @@
+"""
+This agent analyses the raw text extracted from the pdf uploaded by the user and returns all the important points that should be
+noted or present in the summary of that document. The most important points.
+But first the extractor agent works
+"""
+
 from langchain_ollama import ChatOllama
-from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain.agents import create_agent
 from langchain.tools import tool
 import json
@@ -10,7 +15,7 @@ import asyncio
 from langgraph.types import interrupt
 from langgraph.checkpoint.memory import InMemorySaver
 import fitz
-from pathlib import Path
+from Connections.mcp_connection import getting_tools
 
 """
 ---------------------------------------------------------------------------------------
@@ -94,22 +99,6 @@ requested.
 
 """
 ---------------------------------------------------------------------------------------
-Reading the serverConfig file to get the servers
----------------------------------------------------------------------------------------
-"""
-async def getting_servers(path:str|None=""):
-    """This function reads the mcpServers present in the serverConfig.json file"""
-    if not path:
-        base_dir = Path(__file__).resolve().parent
-        path = base_dir/"serverConfig.json"
-    try:
-        with open(path,"r") as file:
-            data = json.load(file)
-            return data['mcpServers']
-    except Exception as e:
-        print("Error file path and the exception is:",e)
-"""
----------------------------------------------------------------------------------------
 Creating an ollama instance
 ---------------------------------------------------------------------------------------
 """
@@ -118,27 +107,9 @@ def llm_Ollama():
     return ChatOllama(model = "nemotron-3.5-bolt:e4b",temperature=0.3)
 
 """
----------------------------------------------------------------------------------------
-Creating a agent after establishing client and getting the tools
----------------------------------------------------------------------------------------
+Getting all the tools present in the servers.
 """
-try:
-    try:
-        server = asyncio.run(getting_servers(""))
-    except Exception as e:
-        raise(f"Error in getting the servers from serverConfig.json file,{e}")
-    try:
-        client = asyncio.run(MultiServerMCPClient(server))
-    except Exception as e:
-        raise(f"Error in establishing the MCP Server connection, {e}")
-    try:
-        tools = asyncio.run(client.get_tools())
-    except Exception as e:
-        raise(f"Error in getting tools from the MCP server, {e}")
-except Exception as e:
-    raise(f"Unkown exception occured: {e}")
-tools_by_name = {t.name:t for t in tools}
-  
+tools_by_name = getting_tools("") # Give the path of the server config file
 
 """
 ---------------------------------------------------------------------------------------
@@ -160,6 +131,9 @@ class State(TypedDict):
     chunked_docs : list[str]
     thread_id : str
 
+"""
+This function is for the retry logic 
+"""
 async def raw_text_checker(state:State):
     """This function checks whether the raw text is present during the graph invokation or not. Basically a router node."""
     if not state.get("raw_text",None):
@@ -168,7 +142,7 @@ async def raw_text_checker(state:State):
         return "chunking"
 
 async def document_getter(state:State):
-    """This function which will act as a node will get the document using the object id using the MCP tools."""
+    """This function which will act as a node that will get the document using the object id using the MCP tools."""
     # Here I know the tools required by me so I didn't use the LLM in order to get me the tools
     document_retrieval_tool = tools_by_name.get("document_fetcher","")
     response = await document_retrieval_tool.invoke({state['object_id_actual_text']})
