@@ -22,3 +22,8 @@ async def storing_in_the_analysis_database(
         object_id_edited_text (str) : It takes the object id of the edited_text if the text is edited else None
     """
     
+@mcp.tool(name="document_fetcher")
+async def getting_document(object_id_raw_text:str):
+    """This tool reads the extracted text from the database if that text is present"""
+    # This will call the api which will host the postgres server containing the info about all the files
+
